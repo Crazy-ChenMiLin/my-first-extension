@@ -1,0 +1,191 @@
+{
+  "name": "my-first-extension",
+  "displayName": "Code Voice Tutor",
+  "description": "A step-by-step AI code tutor that reads your current VS Code context.",
+  "version": "0.0.1",
+  "publisher": "ChenMilin",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Crazy-ChenMiLin/my-first-extension.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Crazy-ChenMiLin/my-first-extension/issues"
+  },
+  "homepage": "https://github.com/Crazy-ChenMiLin/my-first-extension#readme",
+  "engines": {
+    "vscode": "^1.119.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished",
+    "onView:codeVoiceTutor.view",
+    "onCommand:codeVoiceTutor.startLearning",
+    "onCommand:codeVoiceTutor.scanProject",
+    "onCommand:codeVoiceTutor.addFileToContext",
+    "onCommand:codeVoiceTutor.openChat",
+    "onCommand:codeVoiceTutor.askAboutSelection",
+    "onCommand:codeVoiceTutor.explainCurrentFile",
+    "onCommand:codeVoiceTutor.setApiKey",
+    "onCommand:codeVoiceTutor.clearApiKey"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "codeVoiceTutor",
+          "title": "代码老师",
+          "icon": "media/tutor.svg"
+        }
+      ]
+    },
+    "views": {
+      "codeVoiceTutor": [
+        {
+          "id": "codeVoiceTutor.view",
+          "name": "学习面板",
+          "type": "webview"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "codeVoiceTutor.startLearning",
+        "title": "代码语音老师：一键开始学习"
+      },
+      {
+        "command": "codeVoiceTutor.scanProject",
+        "title": "代码语音老师：自动读取项目"
+      },
+      {
+        "command": "codeVoiceTutor.addFileToContext",
+        "title": "代码语音老师：添加文件到上下文"
+      },
+      {
+        "command": "codeVoiceTutor.openChat",
+        "title": "代码语音老师：打开学习面板"
+      },
+      {
+        "command": "codeVoiceTutor.askAboutSelection",
+        "title": "代码语音老师：解释选中代码"
+      },
+      {
+        "command": "codeVoiceTutor.explainCurrentFile",
+        "title": "代码语音老师：讲解当前文件"
+      },
+      {
+        "command": "codeVoiceTutor.setApiKey",
+        "title": "代码语音老师：设置 API Key"
+      },
+      {
+        "command": "codeVoiceTutor.clearApiKey",
+        "title": "代码语音老师：清除 API Key"
+      }
+    ],
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "codeVoiceTutor.addFileToContext",
+          "group": "navigation@9"
+        }
+      ],
+      "editor/title/context": [
+        {
+          "command": "codeVoiceTutor.addFileToContext",
+          "group": "navigation@9"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Code Voice Tutor",
+      "properties": {
+        "codeVoiceTutor.apiBaseUrl": {
+          "type": "string",
+          "default": "https://maas-coding-api.cn-huabei-1.xf-yun.com/v2",
+          "description": "OpenAI-compatible API base URL."
+        },
+        "codeVoiceTutor.model": {
+          "type": "string",
+          "default": "astron-code-latest",
+          "description": "Chat model name used by the tutor."
+        },
+        "codeVoiceTutor.temperature": {
+          "type": "number",
+          "default": 0.2,
+          "minimum": 0,
+          "maximum": 2,
+          "description": "Sampling temperature for AI responses."
+        },
+        "codeVoiceTutor.maxContextChars": {
+          "type": "number",
+          "default": 50000,
+          "minimum": 8000,
+          "maximum": 120000,
+          "description": "Maximum characters of code context sent to the model."
+        },
+        "codeVoiceTutor.maxSearchFiles": {
+          "type": "number",
+          "default": 80,
+          "minimum": 10,
+          "maximum": 300,
+          "description": "Maximum number of workspace files sampled for lightweight relevance search."
+        },
+        "codeVoiceTutor.autoSpeak": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically read AI replies aloud in the tutor webview when supported."
+        },
+        "codeVoiceTutor.speechLanguage": {
+          "type": "string",
+          "default": "zh-CN",
+          "description": "Speech synthesis and experimental recognition language."
+        },
+        "codeVoiceTutor.speechVoice": {
+          "type": "string",
+          "default": "zh-CN-XiaoxiaoNeural",
+          "description": "Preferred speech synthesis voice name. The webview will use the closest installed voice."
+        },
+        "codeVoiceTutor.speechRate": {
+          "type": "number",
+          "default": 1.05,
+          "minimum": 0.6,
+          "maximum": 1.6,
+          "description": "Speech synthesis rate."
+        },
+        "codeVoiceTutor.speechPitch": {
+          "type": "number",
+          "default": 1,
+          "minimum": 0.5,
+          "maximum": 1.5,
+          "description": "Speech synthesis pitch."
+        },
+        "codeVoiceTutor.openOnStartup": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically open the learning panel when VS Code finishes startup."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "pretest": "npm run compile && npm run lint",
+    "lint": "eslint src",
+    "test": "vscode-test"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.119.0",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "22.x",
+    "typescript-eslint": "^8.56.1",
+    "eslint": "^9.39.3",
+    "typescript": "^5.9.3",
+    "@vscode/test-cli": "^0.0.12",
+    "@vscode/test-electron": "^2.5.2"
+  }
+}
